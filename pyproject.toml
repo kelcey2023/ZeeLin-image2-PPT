@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zeelin-image2-ppt"
+version = "0.1.0"
+description = "Turn AI Deep Research output into editable consulting-grade PPT decks"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Aggah", email = "aggah@example.com"}
+]
+keywords = ["powerpoint", "pptx", "ai", "deep-research", "claude", "openai", "gemini", "presentation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Office Suites",
+]
+dependencies = [
+    "python-pptx>=0.6.23",
+    "click>=8.1.0",
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+    "Pillow>=10.0.0",
+    "rich>=13.0.0",
+    "markdown-it-py>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+im2ppt = "im2ppt.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aggah/zeelin-image2-ppt"
+Repository = "https://github.com/aggah/zeelin-image2-ppt"
+Issues = "https://github.com/aggah/zeelin-image2-ppt/issues"
+
+[tool.setuptools.packages.find]
+include = ["im2ppt*"]
+
+[tool.setuptools.package-data]
+"im2ppt.templates.deep_research_report" = ["*.yaml", "*.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
