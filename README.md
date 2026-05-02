@@ -2,10 +2,22 @@
 
 **一行命令，把 Markdown 研究报告变成带 AI 配图的专业 PPT。**
 
+🎨 调用 GPT-image-2 自动生成配图 · 📝 输出标准 .pptx 可二次编辑 · 💰 100 页只需几元钱
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
 [中文](#中文介绍) | [English](#english)
+
+### 为什么选这个工具？
+
+| | Gamma / Tome / ChatGPT 生 PPT | **ZeeLin-image2-PPT** |
+|---|---|---|
+| **配图** | 无 AI 配图 / 只有模板图库 | ✅ GPT-image-2 按章节语义自动生成，每张 ¥0.04 |
+| **可编辑** | 导出 PDF 无法修改 / 在线编辑受限 | ✅ 输出标准 `.pptx`，PowerPoint / Keynote / WPS 随意改 |
+| **成本** | 订阅制 $8-25/月 | ✅ 100 页 PPT 配图总成本约 **¥3-5**（按需付费，无订阅） |
+| **版式** | 泛用模板，研究报告结构被夷为平地 | ✅ 9 种研究报告专用版式（金字塔/时间线/矩阵/仪表盘...） |
+| **风格** | 通用"漂亮"风，不够学术 | ✅ 白底黑蓝红三色学术风，学生/老师/职场/学者通用 |
 
 ---
 
@@ -57,15 +69,15 @@
 
 | 方案 | 问题 |
 |------|------|
-| 复制粘贴给 ChatGPT 让它生 PPT | 16:9 白底黑字的小学生作业 |
-| 用 Gamma / Tome / Beautiful.ai | 漂亮但"通用风"，研究报告该有的章节扉页、数据面板、金字塔架构被夷为平地 |
-| 手动做 PPT | 一份 30 页的报告至少要半天 |
+| 复制粘贴给 ChatGPT 让它生 PPT | 16:9 白底黑字的小学生作业，而且导出的是图片/PDF，**无法二次编辑** |
+| 用 Gamma / Tome / Beautiful.ai | 漂亮但"通用风"，研究报告该有的章节扉页、数据面板、金字塔架构被夷为平地。**订阅制 $8-25/月** |
+| 手动做 PPT | 一份 30 页的报告至少要半天，配图还得自己找 |
 
-**ZeeLin-image2-PPT** 是一个专为研究报告做了垂类优化的 Python CLI 工具：
+**ZeeLin-image2-PPT** 一次性解决三个痛点：
 
-- **不是泛美学** — 它编码了"研究报告"这一文体的版面惯例：封面、章节扉页、概念 hero 页、金字塔、时间线、双栏对比、数据仪表盘、金句页、封底
-- **不是网页应用** — 它是 Python CLI，跑在你自己的机器上，输出标准 `.pptx`，可在 PowerPoint / Keynote / WPS 继续编辑
-- **真的有配图** — 封面、章节扉页、原创概念页通过 gpt-image-2 自动生成现代极简编辑插画（黑+蓝+红三色，白底，无文字），一张 ¥0.04，全套 14 张不到 ¥1
+1. **🎨 GPT-image-2 自动配图** — 封面、章节扉页、原创概念页、封底自动生成现代极简编辑插画（黑+蓝+红三色，白底，无文字乱码）。不用上素材网站找图，不用自己 P 图。每张 ¥0.04，100 页 PPT 大约需要 20-25 张配图，**总成本 ¥3-5**。
+2. **📝 输出标准 .pptx，完全可编辑** — 不是图片，不是 PDF，不是在线锁定。输出的是真正的 PowerPoint 文件，每个文本框、每个形状、每张图片都能在 PowerPoint / Keynote / WPS 里自由修改。告别"AI 生成但无法修改"的尴尬。
+3. **🏗️ 9 种研究报告专用版式** — 不是泛美学模板，而是编码了"研究报告"这一文体的版面惯例：金字塔架构、时间线流程、双栏对比、矩阵网格、飞轮循环、数据仪表盘、概念 hero 页、章节扉页、金句页。
 
 ### 设计风格
 
@@ -243,12 +255,11 @@ ZeeLin-image2-PPT/
 
 ### What is it
 
-ZeeLin-image2-PPT is a **Markdown → PPTX** CLI tool purpose-built for research report presentations. It differentiates from Gamma / Tome / ChatGPT-generated decks in two ways:
+ZeeLin-image2-PPT is a **Markdown → PPTX** CLI tool purpose-built for research report presentations. Three key advantages:
 
-1. **Genre-specific layouts** — encodes the conventions of academic research presentations: cover, chapter dividers, concept hero pages, pyramids, timelines, split comparisons, data dashboards, pull-quote pages, and closings. Not generic "pretty slides."
-2. **Real AI illustrations** — cover, chapter, concept, and closing pages get auto-generated editorial illustrations via gpt-image-2 (BananaRouter API). Black silhouettes + cobalt blue node-networks + crimson accent dots on pure white. ~$0.005/image.
-
-Output is standard `.pptx` — editable in PowerPoint / Keynote / WPS / Google Slides.
+1. **🎨 GPT-image-2 auto-illustrations** — Cover, chapter dividers, concept pages, and closings get auto-generated editorial illustrations via gpt-image-2. Black silhouettes + cobalt blue nodes + crimson accents on white. ~$0.005/image, **100-page deck costs ~$0.50 total**.
+2. **📝 Fully editable .pptx output** — Not images, not PDFs, not locked online editors. Real PowerPoint files where every text box, shape, and image is freely editable in PowerPoint / Keynote / WPS / Google Slides. **No more "AI-generated but can't modify."**
+3. **🏗️ 9 research-report-specific layouts** — Not generic "pretty slides." Encodes the conventions of academic presentations: pyramids, timelines, split comparisons, data dashboards, concept hero pages, chapter dividers, pull-quotes, matrix grids, and flywheels.
 
 ### Quick Start
 
