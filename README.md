@@ -92,7 +92,7 @@
 ### 30 秒上手
 
 ```bash
-git clone https://github.com/aggah/ZeeLin-image2-PPT.git
+git clone https://github.com/kelcey2023/ZeeLin-image2-PPT.git
 cd ZeeLin-image2-PPT
 pip install -e .
 
@@ -264,7 +264,7 @@ ZeeLin-image2-PPT is a **Markdown → PPTX** CLI tool purpose-built for research
 ### Quick Start
 
 ```bash
-git clone https://github.com/aggah/ZeeLin-image2-PPT.git
+git clone https://github.com/kelcey2023/ZeeLin-image2-PPT.git
 cd ZeeLin-image2-PPT
 pip install -e .
 
