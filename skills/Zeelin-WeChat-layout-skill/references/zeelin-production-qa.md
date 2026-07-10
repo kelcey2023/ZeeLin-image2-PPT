@@ -119,13 +119,13 @@ Required handling:
 Public title, lead, body, captions, covers, and article images must not contain:
 
 - user requirements, review comments, strategy notes, prompt text, QA wording, production workflow, editing instructions, or source-scoring notes;
-- local knowledge-base/manual/course vocabulary such as `爆款公众号标题正文运营方法手册`, `标题公式`, `标题池`, `选题钩子`, `五段飞轮`, `爆款飞轮`, `圈定人群`, `痛点警告`, `自我否定`, `直接提问`, `钩子模板`, `标题总公式`, `高点击版`, `稳妥版`, `搜索版`, `朋友圈版`, `封面大字版`, `发布前30项检查`, or `知识库样本`;
-- verification/proof labels such as `facts checked`, `source verified`, `QA passed`, `reviewed`, `verified`, `draft`, `cover`, `素材`, `已核查`, `事实已核`, `审核通过`;
-- placement or diagram labels such as `配图建议`, `配图1`, `图片1`, `一句话看懂`, `一句话判断`, `素材卡`, `链路图`, `判断图`, `影响卡`, `原创信息图`, `核心事实`;
-- meta-writing and throat-clearing such as `这条新闻`, `外媒援引消息称`, `但它之所以值得写`, `之所以值得`, `值得放到`, `更稳的角度是`, `提醒很直接`, `这个提醒很直接`, `这个案例最容易被讲成`, `把收入结构拆开`, `先把账拆开`, `真正值得看`, `这意味着，读者上手前`, `最后记住一个原则`, `建议停在屏幕上`, `在下一层`, `这句话戳到核心`, `吸引力很明显`, `这条边界很实在`, `最稳的用法`, `之所以值得放进今天的公众号`, `OpenClaw的案例之所以值得放进今天的公众号`, `不是因为“AI会谈恋爱”`, `第一次把很多人熟悉的私人场景拉进了自动化范围`, `它会从约会开始`, `也会进入求职、租房、客服、报名、报销、维权和内容运营`.
+- local knowledge-base/manual/course vocabulary (e.g. `标题公式`, `选题钩子`, `高点击版`);
+- verification/proof labels (e.g. `facts checked`, `已核查`, `draft`, `cover`);
+- placement or diagram labels (e.g. `配图1`, `素材卡`, `链路图`);
+- meta-writing and throat-clearing (e.g. `这条新闻值得写`, `之所以值得`, `更稳的角度是`);
 - internal shorthand such as standalone `sq`; write `skill` in every public article, image, caption, manifest, filename stem, and skill instruction.
 
-Use `scripts/check_xzy_article.py` as the automated banned-phrase check. The main `SKILL.md` routes layout/public-text-ban work to `references/xzy-layout-tokens.md` when needed. If a public sentence only explains the writing angle, remove it or replace it with sourced facts and concrete consequences.
+All fixed banned strings are enforced by `scripts/anti_ai_layered_check.py` against `anti_ai_layered_rules.json`, with rationale in `banned-expressions-ledger.md` — do not re-list them here. `scripts/check_xzy_article.py` covers structure and layout. If a public sentence only explains the writing angle, remove it or replace it with sourced facts and concrete consequences.
 
 ## AI Writing Trace Gate
 
@@ -144,10 +144,12 @@ Do not publish these patterns:
 - Performed emotion: avoid telling readers something is `令人震撼` or that one `不禁感叹`. Create emotion through facts, contrast, scene, and human consequence.
 - Flat rhythm: avoid same-length paragraphs and uniform summary beats. Use varied sentence length and occasional short single-sentence paragraphs only when the pause earns its place.
 - Mechanical punctuation and formatting: do not overuse explanatory punctuation, colon lists, parenthetical asides, emoji, or bold emphasis. Formatting should follow meaning, not decorate weak prose.
-- Translationese from English product/source pages: do not publish literal reporting phrases such as `中国语境`, `这个价格放到中国语境里`, `这个价格放到中国家庭里`, `给出的价格很直白`, `这对中国用户很关键`, `在产品页里把能力边界写得比较克制`, `官方页面有一句很关键`, `没有从“什么都能做”起步，而是`, or `先翻译成中文` in the public article.
-- Stiff calques and lazy bridge phrases from English news rhythm are forbidden: `AI账单挤压`, `AI 账单挤压`, `账单挤压`, `盯着`, `值得一看`, `值得看`, `值得写`, `值得关注`, `建议`, `下一层`, `很硬`, `真正值得看的`, `购买门槛摆在台面上`, `这篇文章说明了`, `这个报道说明了`, `说明了什么`, `给读者说明了什么`, `给普通用户说明了什么`, `官网列出的关键数字包括`, `这几个数字放在一起`, `指向的不是`, `没有驾驶室，成本结构才会变`, `成本结构才会变`, `这个担忧不能轻描淡写`, `很明显`, `边界很实在`, `最稳的用法`, `不要先问`, `更好的问题是`, and similar filler. Translate privately first, then rewrite in natural Chinese with a specific actor, action, and consequence.
-- Internal manual templates are forbidden in public copy: `今天这条新闻，看起来是`, `但真正值得写的是`, `如果只把它理解成`, `这不是一个孤立事件`, `过去大家盯着`, `现在企业开始问`, `最容易误读的地方在于`, `这篇文章不写情绪`, `只回答三个问题`, `先说结论`, `平台边界先放在前面`, `标题不是摘要`, `封面不是装饰`, `摘要不是正文第一段的重复`, `发布前自检`, `知识库转化说明`. These phrases may guide private thinking only.
-- Do not publish topic-justification or editor-facing bridge sentences such as `这件事值得写`, `这条消息只能按传闻处理`, `两个表述放在一起，边界就很清楚了`, `这篇不能写成`, `那样点击很强，风险也很高`, `如果只看`, `像八卦`, `没有那么突兀`, `真正要看的不是`, `最值得写的`, `不适合快写`, `适合拆成`, `今天最值得写的AI热点`, `先别急`, `放到中国语境里`, or `这个价格放到中国家庭里`. Turn the underlying judgment into sourced facts and concrete reader consequences.
+- Translationese from English product/source pages: do not publish literal reporting phrases (e.g. `中国语境`, `给出的价格很直白`, `官方页面有一句很关键`). Rebuild the paragraph around Chinese reading logic instead of polishing an English sentence order.
+- Stiff calques and lazy bridge phrases from English news rhythm (e.g. `AI账单挤压`, `值得一看`, `更好的问题是`, and bare judgment fillers like `建议`, `下一层`, `很硬` used as editor-side bridges). Translate privately first, then rewrite in natural Chinese with a specific actor, action, and consequence.
+- Internal manual templates (e.g. `先说结论`, `标题不是摘要`, `发布前自检`) may guide private thinking only.
+- Topic-justification and editor-facing bridge sentences (e.g. `这件事值得写`, `这篇不能写成`, `那样点击很强，风险也很高`). Turn the underlying judgment into sourced facts and concrete reader consequences.
+
+The fixed-string forms of all four families are enforced by `scripts/anti_ai_layered_check.py`; this section exists so you recognize and rewrite the unlisted semantic variants, which no string search can catch.
 
 Replacement habit:
 
@@ -250,8 +252,9 @@ A public-account task is not complete until cleanup is complete.
 - The first screen uses a concrete scene, number, product action, cost, or risk, and does not contain source-name hooks or editorial reasoning.
 - The body proves the title promise with sourced facts; no section is just background, report summary, or reusable AI-news boilerplate.
 - Editorial growth gate passes: topic has a reader scene, fresh angle, evidence, conflict/reversal, and a concrete decision.
-- `wechat-article-proofreader/scripts/check_public_article.py "文章标题.md" --expect-sources` passes.
-- `Zeelin-WeChat-layout-skill/scripts/check_xzy_article.py "文章标题.md"` passes.
+- `scripts/check_xzy_article.py "文章标题.md"` passes (structure layer, exit 0).
+- `scripts/anti_ai_layered_check.py "文章标题.md"` passes (wording layer, exit 0), and the soft-layer semantic pass is done.
+- If the `wechat-article-proofreader` skill is installed: `check_public_article.py "文章标题.md" --expect-sources` passes.
 - Manual fact pass completed; unsupported data deleted.
 - Platform and political bottom-line gate passes through the three-layer review; high-risk claims are sourced, softened, or removed.
 - Growth lane identified and headline slot justified.

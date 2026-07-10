@@ -1,7 +1,7 @@
 interface:
-  display_name: "新智元风公众号排版"
-  short_description: "生成配图并排版成可发布公众号Word"
+  display_name: "Zeelin清新研究公众号排版"
+  short_description: "选题→成稿→配图→排版→去AI味QA→公众号交付"
   brand_color: "#2563EB"
-  default_prompt: "Use $wechat-xzy-layout-image2 to turn this topic into a 新智元风公众号文章 with image2 visuals and a Word deliverable."
+  default_prompt: "Use $Zeelin-WeChat-layout-skill to turn this topic into a 清新研究 style WeChat article with evidence-led visuals and a Word/HTML deliverable, then run both QA checkers."
 policy:
   allow_implicit_invocation: true

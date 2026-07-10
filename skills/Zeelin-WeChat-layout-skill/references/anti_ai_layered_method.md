@@ -39,10 +39,14 @@
 ## 三、这套工具包有什么
 
 ```
-rules.json                          分层规则库（硬编码正则/固定串 + 软编码模式）
-check_article.py                    审稿脚本（硬编码扫描 + 软编码送审提示词生成）
-去AI味分层方法论与使用说明.md        本文件
+references/anti_ai_layered_rules.json   分层规则库（硬编码正则/固定串 + 软编码模式）——全部禁用表达的唯一机器事实源
+scripts/anti_ai_layered_check.py        审稿脚本（硬编码扫描 + 软编码送审提示词 + --fix 半自动修订 + --batch 批量）
+references/anti_ai_layered_method.md    本文件
 ```
+
+结构与版式检查（导读位置、标题长度、字数、配图数、加粗小标题、文件名等）由 `scripts/anti_ai_layered_check.py` 的姊妹脚本 `scripts/check_xzy_article.py` 负责——它不再自带禁用词表（历史上的内置词表已并入规则库），两个脚本各管一层，QA 时都要跑。
+
+脚本默认自动定位规则库（先找同目录 `rules.json`，再找 `../references/anti_ai_layered_rules.json`），无需 `--rules` 参数。
 
 **规则库和脚本分离**——你维护台账 = 维护 `rules.json`，脚本不用动。以后发现新的AI味：能搜的就往 `hard` 对应类别的 `literals`（固定串）或 `patterns`（正则）里加；只能猜的就往 `soft.patterns` 里加一条模式描述。
 
@@ -53,7 +57,7 @@ check_article.py                    审稿脚本（硬编码扫描 + 软编码�
 ### 1. 装（无需第三方库，Python 3 自带即可）
 
 ```bash
-python check_article.py 你的文章.md
+python scripts/anti_ai_layered_check.py 你的文章.md
 ```
 
 ### 2. 硬编码层：一搜到底
@@ -77,7 +81,7 @@ python check_article.py 你的文章.md
 ### 3. 软编码层：打包送审
 
 ```bash
-python check_article.py 你的文章.md --prompt 送审.txt
+python scripts/anti_ai_layered_check.py 你的文章.md --prompt 送审.txt
 ```
 
 生成的 `送审.txt` 是一份**完整的提示词**：把七种"腔"的识别信号+改写要求，连同你的文章正文，拼成一段可以直接贴给**豆包专家版 / codex / GPT** 的指令。模型会逐段找出翻译腔、拆解腔、警醒腔等，给出"原句→类型→改写"。
@@ -87,7 +91,7 @@ python check_article.py 你的文章.md --prompt 送审.txt
 ### 4. 半自动修订：机器定位 + 标注，人决策
 
 ```bash
-python check_article.py 你的文章.md --fix 你的文章_修订版.md
+python scripts/anti_ai_layered_check.py 你的文章.md --fix 你的文章_修订版.md
 ```
 
 生成一份**标注修订版**，两种处理由规则库里每类的 `fix_mode` 决定：
@@ -102,8 +106,8 @@ python check_article.py 你的文章.md --fix 你的文章_修订版.md
 ### 5. 批量扫描：一次扫整个草稿箱
 
 ```bash
-python check_article.py ./草稿箱目录 --batch
-python check_article.py ./草稿箱目录 --batch --batch-report 汇总.md
+python scripts/anti_ai_layered_check.py ./草稿箱目录 --batch
+python scripts/anti_ai_layered_check.py ./草稿箱目录 --batch --batch-report 汇总.md
 ```
 
 递归扫目录下所有 `.md`/`.txt`，出一张按命中数排序的汇总表：每篇的命中总数、high 数、最多的病灶类别。`✗` 标重灾（≥10处）、`⚠` 标轻微（<10）、空白是干净。自动跳过自己生成的修订版/汇总/送审文件，不会自扫。
@@ -111,7 +115,7 @@ python check_article.py ./草稿箱目录 --batch --batch-report 汇总.md
 ### 6. 全套导出（存档/交接用）
 
 ```bash
-python check_article.py 你的文章.md --report 报告.md --prompt 送审.txt --json 结果.json
+python scripts/anti_ai_layered_check.py 你的文章.md --report 报告.md --prompt 送审.txt --json 结果.json
 ```
 
 - `--report`：markdown 报告，可归档、可发群
@@ -125,13 +129,13 @@ python check_article.py 你的文章.md --report 报告.md --prompt 送审.txt -
 ```
 初稿
  ↓
-① check_article.py 扫硬编码 —— 固定套话一次清干净（代码强制，不靠自觉）
+① anti_ai_layered_check.py 扫硬编码 —— 固定套话一次清干净（代码强制，不靠自觉）
  ↓
 ② --prompt 导出送审提示词 → 贴给豆包/codex → 语义层改翻译腔、拆解腔、警醒腔
  ↓
 ③ 人工扫读：导读、所有小标题、所有图片文字、页脚前最后三段
  ↓
-④ 再跑一次 check_article.py 确认硬编码归零（退出码 0）
+④ 再跑一次 anti_ai_layered_check.py 确认硬编码归零（退出码 0）
  ↓
 定稿
 ```
@@ -142,11 +146,11 @@ python check_article.py 你的文章.md --report 报告.md --prompt 送审.txt -
 
 ## 六、维护约定
 
-- 新增**固定套话**（能一搜就中）→ 加到 `rules.json` 的 `hard.categories[对应类].literals`
+- 新增**固定套话**（能一搜就中）→ 加到 `anti_ai_layered_rules.json` 的 `hard.categories[对应类].literals`
 - 新增**变体规律**（如"据X报道"这类可归纳的）→ 加到对应类的 `patterns`（正则）
 - 新增**只能语义判断的腔调** → 加到 `soft.patterns`，写清"识别信号"和"改写要求"
 - 每个硬编码类的 `fix_mode` 决定 `--fix` 行为：纯过程标记设 `strip`(可删)，其余设 `annotate`(只标注)。拿不准就用 `annotate`，绝不让代码擅自改写正文。
-- 台账（`banned-expressions-ledger.md`）仍是**人读的总账**；`rules.json` 是**机器读的执行版**。两者对应，改了台账记得同步规则库。
+- 台账（`banned-expressions-ledger.md`）仍是**人读的总账**；`anti_ai_layered_rules.json` 是**机器读的执行版**。两者对应，改了台账记得同步规则库。禁用词只放这一处——不要复制进 SKILL.md、其他 reference 或脚本源码。
 
 ---
 

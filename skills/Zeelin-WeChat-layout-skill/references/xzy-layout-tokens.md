@@ -162,99 +162,10 @@ Rules:
 
 ## Public Text Bans
 
-Do not output these in final article, captions, images, or source notes:
+The full banned-expression list lives in `anti_ai_layered_rules.json` (machine-executable, scanned by `scripts/anti_ai_layered_check.py`) with rationale in `banned-expressions-ledger.md`. Do not re-list phrases here; run the checker instead.
 
-- 素材卡
-- 配图建议
-- 建议位置
-- image2提示词
-- 画面内容
-- 用户提供
-- Digg公开索引
-- 后台
-- 原稿
-- 核查
-- 时间线：节点分开排布
-- 影响卡：
-- 箭头不要挡住字体
-- 这句话能火
-- 别误会
-- 这件事不能写成
-- 这意味着，读者上手前
-- 读者上手前先别急着
-- 这段说明很重要
-- 最后记住一个原则
-- 真正复用时
-- 现在能确认的是
-- 两个数字最抓眼
-- 这个数字要谨慎读
-- 这个数字要谨慎读。
-- 这件事的另一半
-- 这两天的信息流很吵
-- 信息流很吵
-- 每一条都能写成冲突很强的科技新闻
-- 对公众号作者、品牌运营和知识工作者来说
-- 还有一条更贴身的变化
-- AI 正在改变网络文字的平均口气
-- AI正在改变网络文字的平均口气
-- 这个案例最容易被讲成
-- 案例已经给出边界
-- 给出边界
-- 把收入结构拆开
-- 先把账拆开
-- 故事就没那么简单
-- 才有长期价值
-- 最容易被讲成
-- 这个价格放到中国语境里
-- 这个价格放到中国家庭里
-- 给出的价格很直白
-- 价格很直白
-- 这对中国用户很关键
-- 对中国用户来说
-- 在产品页里把能力边界
-- 能力边界写得比较克制
-- 官方页面有一句很关键
-- 没有从“什么都能做”起步
-- 先翻译成中文
+Layout-specific reminders that the checker cannot see inside rendered images:
 
-- 链路图：
-- 判断图：
-- 原创信息图：
-- 核心事实
-- 这条新闻
-- 这条硅谷新闻
-- 落到中国读者
-
-- 读者
-- 建议停在屏幕上
-- 责任仍然清楚
-- 在下一层
-- 这句话戳到核心
-- 吸引力很明显
-- 这条边界很实在
-- 最稳的用法
-- 之所以值得放进今天的公众号
-- 不是因为“AI会谈恋爱”
-- 第一次把很多人熟悉的私人场景拉进了自动化范围
-- 它会从约会开始
-- 也会进入求职、租房、客服、报名、报销、维权和内容运营
-- 不要先问
-- 更好的问题是
-- 很硬
-- 真正值得看的
-- 购买门槛摆在台面上
-- 这篇文章说明了
-- 这个报道说明了
-- 说明了什么
-- 给读者说明了什么
-- 给普通用户说明了什么
-- 官网列出的关键数字包括
-- 这几个数字放在一起
-- 指向的不是
-- 没有驾驶室，成本结构才会变
-- 成本结构才会变
-- 这个担忧不能轻描淡写
-- AI账单挤压
-- 盯着
-- 值得一看
-- standalone `sq`（一律写成 `skill`）
+- No production labels (`素材卡`, `配图1`, `链路图`, diagram-role or audience labels) in captions, alt text, or image pixels.
+- No QA/process words (`facts checked`, `已核查`, `draft`, `cover`) anywhere a reader can see.
+- Standalone `sq` is always written `skill` (checked by `scripts/check_xzy_article.py`).

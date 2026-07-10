@@ -1,91 +1,19 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""XZY 文章结构检查器（结构层）。
+
+只做结构与版式检查：导读紧跟 H1、标题长度与节奏、正文字数、配图数量、
+官方来源图、加粗编号小标题、事实来源不编号、HTML 16px、文件名与 H1 一致、
+首屏与导读重复、首屏媒体来源开头、独立 sq 简写。
+
+禁用词/AI味短语检查已全部并入 anti_ai_layered_check.py + anti_ai_layered_rules.json，
+本脚本不再重复扫描。QA 时两个脚本都要跑：本脚本管结构，另一个管措辞。
+"""
 from __future__ import annotations
 import argparse, json, re, sys, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-BANNED_SCAFFOLD = [
-    "报道核对", "反常识", "本文分享自微信公众号", "公众号QbitAI", "量子位 | 公众号 QbitAI", "发自凹非寺", "新智元报道", "新智元导读",
-    "\u4e8b\u4ef6\u5148\u6446\u51fa", "\u4e8b\u4ef6\u5148\u6446\u51fa\u6765", "\u8fd9\u573a\u4e89\u8bae\u770b\u4e09\u4ef6\u4e8b",
-    "\u666e\u901a\u4eba\u8be5\u770b\u61c2\u4ec0\u4e48", "\u666e\u901a\u4eba\u8be5\u600e\u4e48\u770b", "\u666e\u901a\u4eba\u8be5\u600e\u4e48\u5224\u65ad",
-    "\u666e\u901a\u4eba\u6709\u4ec0\u4e48\u5173\u7cfb", "\u76ef\u4e09\u4e2a\u7ed3\u679c\u5c31\u591f\u4e86", "\u63a5\u4e0b\u6765\u600e\u4e48\u770b",
-    "\u771f\u6b63\u503c\u5f97\u5173\u6ce8\u7684\u662f", "\u8fd9\u8bf4\u660e\u4e86\u4ec0\u4e48", "\u8bf4\u767d\u4e86", "\u4e00\u53e5\u8bdd\u603b\u7ed3", "\u503c\u5f97\u4e00\u63d0\u7684\u662f",
-    "这意味着，读者上手前", "读者上手前先别急着", "这段说明很重要", "最后记住一个原则", "真正复用时",
-    "现在能确认的是", "两个数字最抓眼", "这个数字要谨慎读", "这个数字要谨慎读。", "这件事的另一半", "这两天的信息流很吵", "信息流很吵",
-    "每一条都能写成冲突很强的科技新闻", "对公众号作者、品牌运营和知识工作者来说",
-    "还有一条更贴身的变化", "AI 正在改变网络文字的平均口气", "AI正在改变网络文字的平均口气",
-    "这个案例最容易被讲成", "案例已经给出边界", "给出边界", "把收入结构拆开", "先把账拆开", "故事就没那么简单", "才有长期价值", "最容易被讲成",
-    '链路图：', '判断图：', '原创信息图：', '核心事实', '文字图', '流程图', '逻辑图', 'PPT式封面', '纯文字封面',
-    '配图1', '配图2', '配图3', '配图一', '配图二', '图片1', '图片2', '图1', '图2', '一句话看懂', '一句话判断', '一句话总结',
-    '配图2建议放在', '避免正文只变成参数罗列', '这就是为什么我更愿意把', '看成一个分水岭',
-    '这条新闻', '这条硅谷新闻', '落到中国读者', '读者',
-    '建议停在屏幕上', '责任仍然清楚', '在下一层', '这句话戳到核心', '吸引力很明显',
-    '这条边界很实在', '最稳的用法', 'OpenClaw的案例之所以值得放进今天的公众号',
-    '之所以值得放进今天的公众号', '不是因为“AI会谈恋爱”', '不是因为“AI会谈恋爱”',
-    '它会从约会开始', '也会进入求职、租房、客服、报名、报销、维权和内容运营',
-    'AI账单挤压', '盯着，值得一看', '值得一看', '很硬', '真正值得看的',
-    '购买门槛摆在台面上', '这篇文章说明了', '这个报道说明了', '说明了什么',
-    '给读者说明了什么', '给普通用户说明了什么',
-    '官网列出的关键数字包括', '这几个数字放在一起', '指向的不是',
-    '没有驾驶室，成本结构才会变', '成本结构才会变', '这个担忧不能轻描淡写',
-    '不要先问', '更好的问题是', '外媒援引消息称', '但它之所以值得写',
-    '之所以值得', '值得放到', '提醒很直接', '这个提醒很直接',
-    '这件事说明', '这类新闻说明',
-    '今天这条新闻，看起来是', '但真正值得写的是', '如果只把它理解成',
-    '就会错过背后的行业信号', '这不是一个孤立事件', '正在进入下一阶段',
-    '过去大家盯着', '现在企业开始问另一个更现实的问题', '最容易误读的地方在于',
-    '这篇文章不写情绪', '只回答三个问题', '发生了什么、为什么重要、普通人该怎么看',
-    '先说结论', '平台边界先放在前面', '高点击版、稳妥版、搜索版', '标题不是摘要',
-    '标题不是装饰', '摘要不是正文第一段的重复', '发布前自检', '知识库转化说明']
-BANNED_SCAFFOLD += [
-    "爆款公众号标题正文运营方法手册", "标题公式", "标题池", "标题总公式", "选题钩子", "爆款飞轮", "五段飞轮",
-    "圈定人群", "痛点警告", "自我否定", "直接提问", "钩子模板", "高点击版", "稳妥版", "搜索版", "朋友圈版",
-    "封面大字版", "发布前30项检查", "知识库样本", "知识库转化说明", "平台边界先放在前面", "标题不是摘要",
-    "封面不是装饰", "摘要不是正文第一段的重复", "先说结论", "今天最值得写的AI热点", "最值得写的", "这件事值得写",
-    "真正要看的不是", "不适合快写", "适合拆成", "先别急", "这条消息目前只能按传闻处理", "两个表述放在一起，边界就很清楚了",
-    "这篇不能写成", "那样点击很强，风险也很高", "如果只看", "如果把", "像八卦", "没有那么突兀",
-    "中国语境", "放在中国语境", "放到中国语境里", "这个价格放到中国家庭里", "外媒援引消息称", "但它之所以值得写", "之所以值得",
-    "购买门槛摆在台面上", "这篇文章说明了", "这个报道说明了", "给读者说明了什么", "给普通用户说明了什么",
-    "不要先问", "更好的问题是", "有没有一条", "有没有现成文档", "有没有明确的", "有没有办法",
-    "AI账单挤压", "账单挤压", "盯着", "值得一看", "值得看", "值得关注", "值得放到", "值得放进",
-    "很硬", "真正值得看的", "官网列出的关键数字包括", "这几个数字放在一起", "指向的不是", "这个担忧不能轻描淡写",
-    "没有驾驶室，成本结构才会变", "成本结构才会变", "建议停在屏幕上", "在下一层", "这句话戳到核心",
-    "吸引力很明显", "边界很实在", "最稳的用法", "这条新闻", "这类新闻说明", "这件事说明",
-    "这套骗局拆开看", "这套骗局拆开看，其实很老", "AI是新的，骗局的骨架很老", "最后，钱出现了",
-    "这就是AI诈骗最麻烦的地方", "它不只伪造一张脸，还会伪造一套关系氛围",
-    "照片负责第一眼，情话负责陪伴感，视频负责确认身份，转账请求负责收割",
-    "每一步都不复杂，但连起来，足以让人失去判断", "这件事给普通人最大的提醒",
-    "视频验证这四个字要重新理解", "这句话听起来像技术判断，落到生活里就是一条很朴素的规则",
-    "真正的破绽，常常在转账链条里", "很多诈骗并不是输在技术上，而是露在钱上",
-    "普通人面对类似情况，可以记住几个非常简单的判断点", "只要对方把关系推进得很快", "先停",
-    "这起事件最让人不舒服的地方", "不是骗子用了AI", "AI把“面对面”的安全感偷走了",
-    "以前我们会说，别只看照片，要视频确认", "现在要加一句", "视频也不够",
-]
-AI_FLAVOR = [
-    "\u6807\u5fd7\u7740", "\u51f8\u663e", "\u91cd\u5927\u8f6c\u6298", "\u6df1\u523b\u63ed\u793a", "\u63a5\u4e0b\u6765\u6211\u4eec\u6765\u770b\u770b",
-    "\u6211\u4eec\u5148\u8bf4\u7ed3\u8bba", "\u771f\u6b63\u7684\u95ee\u9898\u662f", "\u5e95\u5c42\u903b\u8f91\u662f", "\u6838\u5fc3\u672c\u8d28\u662f",
-    "\u672a\u6765\u503c\u5f97\u671f\u5f85", "\u666e\u901a\u4eba\u9700\u8981\u4fdd\u6301\u5173\u6ce8", "\u65f6\u4ee3\u5df2\u7ecf\u53d8\u4e86"
-]
-AI_FLAVOR += [
-    "随着人工智能技术的快速发展", "在人工智能时代", "正在迎来前所未有的变革", "从工具到伙伴",
-    "深层变革", "内容生态", "生产关系的重构", "既要看到", "也要警惕", "不能盲目乐观",
-    "因噎废食", "未来已来", "让我们拭目以待", "这场变革才刚刚开始", "成为关键",
-    "赋能", "重塑", "范式", "生态", "闭环", "底座", "全链路", "价值跃迁", "新质生产力",
-]
-BANNED_REGEX = [
-    (re.compile(r"这(?:条|篇|个)(?:新闻|报道|文章|案例).{0,18}(?:值得|说明|看起来|最容易|不写|回答)"), "editor_side_article_reasoning"),
-    (re.compile(r"(?:之所以|为什么).{0,12}值得(?:写|看|关注|放进|放到)"), "editor_side_worthiness"),
-    (re.compile(r"(?:如果只看|如果只把|如果把).{0,28}(?:就|又|会|像)"), "editor_side_angle_setup"),
-    (re.compile(r"(?:不要先问|更好的问题是|有没有一条|有没有现成|有没有明确|有没有办法)"), "questionnaire_scaffold"),
-    (re.compile(r"这套.{0,12}(?:骗局|套路|话术).{0,10}拆开看"), "fraud_story_ai_trope"),
-    (re.compile(r"这就是.{0,18}最麻烦的地方"), "ai_flavor_this_is_problem"),
-    (re.compile(r"这(?:件|起).{0,18}给普通人.{0,10}提醒"), "generic_reader_reminder"),
-    (re.compile(r"这句话听起来像.{0,18}落到生活里"), "translationese_life_bridge"),
-    (re.compile(r"真正的破绽.{0,18}(?:里|上|链条)"), "generic_real_flaw"),
-    (re.compile(r"普通人面对类似情况.{0,20}(?:记住|判断点|先停)"), "generic_ordinary_person_advice"),
-    (re.compile(r"(?:标题|封面|摘要|导读|正文).{0,8}不是.{0,18}(?:摘要|装饰|重复|公式)"), "manual_template_leak"),
-]
-VAGUE_AUTHORITY = ["\u4e1a\u5185\u4eba\u58eb", "\u4e13\u5bb6\u8ba4\u4e3a", "\u6709\u89c2\u70b9\u6307\u51fa", "\u5e02\u573a\u4eba\u58eb\u8ba4\u4e3a", "\u5916\u754c\u8ba4\u4e3a", "\u4e0d\u5c11\u4eba\u8ba4\u4e3a"]
 OFFICIAL_IMAGE_HINTS = ["\u5b98\u65b9\u914d\u56fe", "\u5b98\u65b9\u6765\u6e90", "\u5b98\u7f51\u622a\u56fe", "\u539f\u59cb\u6765\u6e90", "official", "source", "official_source", "apple", "google", "meta", "gallup", "challenger", "wired", "sec", "ftc", "gov", "businessinsider", "deepmind"]
 SOURCE_NUMBERED_RE = re.compile(r"(?m)^\s*(?:#{1,6}\s*)?(?:0?\d+|[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341]+)[\.\u3001\s_-]*\u4e8b\u5b9e\u6765\u6e90\s*$")
 MEDIA_SOURCE_RE = re.compile(
@@ -127,7 +55,6 @@ def has_official_image(text: str, path: Path) -> bool:
     refs += [("", x) for x in re.findall(r"<img[^>]+src=[\"']([^\"']+)[\"']", text, flags=re.I)]
     blob = "\n".join([a + " " + s for a, s in refs]).lower()
     return any(h.lower() in blob for h in OFFICIAL_IMAGE_HINTS)
-
 
 
 def lead_immediately_after_title(text: str) -> tuple[bool, int, str]:
@@ -273,22 +200,6 @@ def title_quality_findings(title: str) -> list[dict[str, object]]:
 def line_number(text: str, start: int) -> int:
     return text.count("\n", 0, start) + 1
 
-def find_terms(text: str, terms: list[str], kind: str) -> list[dict[str, object]]:
-    findings=[]; occupied=[]
-    for term in sorted(terms, key=len, reverse=True):
-        for match in re.finditer(re.escape(term), text):
-            span=match.span()
-            if any(not (span[1] <= old[0] or span[0] >= old[1]) for old in occupied): continue
-            occupied.append(span)
-            findings.append({"kind":kind,"term":term,"line":line_number(text, match.start())})
-    return findings
-
-def regex_findings(text: str) -> list[dict[str, object]]:
-    findings = []
-    for pattern, kind in BANNED_REGEX:
-        for match in pattern.finditer(text):
-            findings.append({"kind": kind, "term": match.group(0), "line": line_number(text, match.start())})
-    return findings
 
 def shorthand_findings(text: str) -> list[dict[str, object]]:
     return [
@@ -315,10 +226,6 @@ def main() -> int:
     path=Path(args.path); text=read_text(path)
     image_count = count_docx_images(path) if path.suffix.lower()==".docx" else count_markdown_images(text)
     findings=[]
-    findings += find_terms(text, BANNED_SCAFFOLD, "banned_scaffold")
-    findings += find_terms(text, AI_FLAVOR, "ai_flavor")
-    findings += find_terms(text, VAGUE_AUTHORITY, "vague_authority")
-    findings += regex_findings(text)
     findings += shorthand_findings(text)
     if path.suffix.lower() in {".md", ".html", ".htm"}:
         findings += section_heading_bold_findings(text)

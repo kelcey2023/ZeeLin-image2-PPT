@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-去AI味分层审稿工具 (check_article.py)  v1.1
----------------------------------------------
+去AI味分层审稿工具 (anti_ai_layered_check.py)  v1.2
+---------------------------------------------------
 把《禁用表达台账》拆成两层执行：
 
   硬编码层 (hard)：能被字符串/正则精确命中的固定表达。
@@ -13,17 +13,21 @@
                    脚本不匹配，而是把模式清单+文章打包成"送审提示词"，
                    你贴给豆包专家版/codex 做第二层语义审查改写。
 
-用法：
+本脚本是唯一的措辞层检查器（禁用词/AI味/翻译腔固定串），规则库默认自动定位到
+../references/anti_ai_layered_rules.json，无需 --rules。
+结构与版式检查由 check_xzy_article.py 负责，两者各管一层、都要跑。
+
+用法（在 skill 根目录下）：
     # 单篇扫描
-    python check_article.py 文章.md
-    python check_article.py 文章.md --report out.md --prompt p.txt --json r.json
+    python scripts/anti_ai_layered_check.py 文章.md
+    python scripts/anti_ai_layered_check.py 文章.md --report out.md --prompt p.txt --json r.json
 
     # 半自动修订：生成标注版(strip类直接删，annotate类就地标注建议)，供人工复核
-    python check_article.py 文章.md --fix 文章_修订版.md
+    python scripts/anti_ai_layered_check.py 文章.md --fix 文章_修订版.md
 
     # 批量扫描整个目录(.md/.txt)，出一张汇总表
-    python check_article.py ./草稿箱 --batch
-    python check_article.py ./草稿箱 --batch --batch-report 汇总.md
+    python scripts/anti_ai_layered_check.py ./草稿箱 --batch
+    python scripts/anti_ai_layered_check.py ./草稿箱 --batch --batch-report 汇总.md
 
 退出码：任一硬编码命中返回 1，全干净返回 0（可接自动化/CI）。
 """
@@ -386,9 +390,9 @@ def run_batch(dir_path, rules, args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="去AI味分层审稿工具 v1.1")
+    ap = argparse.ArgumentParser(description="去AI味分层审稿工具 v1.2")
     ap.add_argument("path", help="单篇文章路径，或 --batch 时的目录路径")
-    ap.add_argument("--rules", default=None, help="规则库路径，默认同目录 rules.json")
+    ap.add_argument("--rules", default=None, help="规则库路径，默认自动找同目录 rules.json 或 ../references/anti_ai_layered_rules.json")
     ap.add_argument("--report", default=None, help="[单篇] 导出 markdown 报告")
     ap.add_argument("--prompt", default=None, help="[单篇] 导出软编码送审提示词")
     ap.add_argument("--json", dest="json_out", default=None, help="[单篇] 导出结构化 json")
@@ -397,7 +401,12 @@ def main():
     ap.add_argument("--batch-report", dest="batch_report", default=None, help="[批量] 导出汇总表")
     args = ap.parse_args()
 
-    rules_path = args.rules or os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.json")
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    default_candidates = [
+        os.path.join(script_dir, "rules.json"),
+        os.path.normpath(os.path.join(script_dir, "..", "references", "anti_ai_layered_rules.json")),
+    ]
+    rules_path = args.rules or next((p for p in default_candidates if os.path.exists(p)), default_candidates[-1])
     if not os.path.exists(rules_path):
         print(f"✗ 找不到规则库：{rules_path}", file=sys.stderr)
         sys.exit(2)
