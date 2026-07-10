@@ -1,0 +1,7 @@
+interface:
+  display_name: "新智元风公众号排版"
+  short_description: "生成配图并排版成可发布公众号Word"
+  brand_color: "#2563EB"
+  default_prompt: "Use $wechat-xzy-layout-image2 to turn this topic into a 新智元风公众号文章 with image2 visuals and a Word deliverable."
+policy:
+  allow_implicit_invocation: true
